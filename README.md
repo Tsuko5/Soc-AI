@@ -2,7 +2,7 @@
 
 > **AI-powered Security Operations Center** — Automated L1 alert triage for SMBs using Sigma rules + a 100% local LLM (Ollama)
 
-[![CI](https://github.com/your-org/soc-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/soc-ai/actions)
+[![CI](https://github.com/Tsuko5/soc-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Tsuko5/soc-ai/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://python.org)
 [![React 18](https://img.shields.io/badge/react-18-22D3EE?logo=react)](https://react.dev)
@@ -36,7 +36,7 @@ SOC-AI is an **open-source, self-hosted Security Operations Center** that automa
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/your-org/soc-ai.git && cd soc-ai
+git clone https://github.com/Tsuko5/soc-ai.git && cd soc-ai
 
 # 2. (Optional) pick your local model — defaults to llama3.2, no API key needed
 cp .env.example .env
