@@ -1,0 +1,81 @@
+version: "3.9"
+
+volumes:
+  soc_data:
+  ollama_data:
+
+services:
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+  parser:
+    build:
+      context: .
+      dockerfile: parser/Dockerfile
+    volumes:
+      - ./logs:/logs
+      - soc_data:/data
+    environment:
+      DB_PATH: /data/soc-ai.db
+      LOG_DIR: /logs
+    restart: unless-stopped
+
+  engine:
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
+    volumes:
+      - soc_data:/data
+    environment:
+      DB_PATH: /data/soc-ai.db
+      RULES_PATH: /app/rules/sigma_rules.yml
+      POLL_INTERVAL: "2"
+    depends_on:
+      - parser
+    restart: unless-stopped
+
+  llm_agent:
+    build:
+      context: .
+      dockerfile: llm_agent/Dockerfile
+    volumes:
+      - soc_data:/data
+    environment:
+      DB_PATH: /data/soc-ai.db
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      POLL_INTERVAL: "3"
+    depends_on:
+      - engine
+      - ollama
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    volumes:
+      - soc_data:/data
+    environment:
+      DB_PATH: /data/soc-ai.db
+    ports:
+      - "8000:8000"
+    depends_on:
+      - parser
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped

@@ -1,0 +1,175 @@
+title: Brute Force SSH
+id: SSH-001
+status: stable
+description: More than 5 failed SSH authentication attempts within 60 seconds from the same IP.
+logsource:
+    product: linux
+    service: sshd
+detection:
+    keywords:
+        - AUTH_FAILED
+    condition: keywords
+severity: HIGH
+tags:
+    - attack.credential_access
+    - attack.t1110.001
+---
+title: Direct Root SSH Login
+id: SSH-002
+status: stable
+description: Direct SSH login attempt as root user.
+logsource:
+    product: linux
+    service: sshd
+detection:
+    keywords:
+        - AUTH_FAILED
+        - AUTH_SUCCESS
+    user: root
+    condition: keywords and user
+severity: HIGH
+tags:
+    - attack.privilege_escalation
+    - attack.t1078
+---
+title: SSH Login from Unknown IP
+id: SSH-003
+status: stable
+description: SSH authentication from an IP outside known ranges.
+logsource:
+    product: linux
+    service: sshd
+detection:
+    keywords:
+        - AUTH_SUCCESS
+    condition: keywords
+severity: MEDIUM
+tags:
+    - attack.initial_access
+    - attack.t1078
+---
+title: SQL Injection Attempt
+id: WEB-001
+status: stable
+description: SQL injection patterns detected in HTTP request URL.
+logsource:
+    product: webserver
+detection:
+    keywords:
+        - "union select"
+        - "' or '1'='1"
+        - "or 1=1"
+        - "'--"
+        - "drop table"
+        - "sleep("
+        - "benchmark("
+        - "waitfor delay"
+        - "information_schema"
+    condition: keywords
+severity: HIGH
+tags:
+    - attack.initial_access
+    - attack.t1190
+---
+title: Path Traversal Attempt
+id: WEB-002
+status: stable
+description: Directory traversal pattern detected in HTTP request.
+logsource:
+    product: webserver
+detection:
+    keywords:
+        - "../"
+        - "..%2f"
+        - "%2e%2e"
+    condition: keywords
+severity: MEDIUM
+tags:
+    - attack.discovery
+    - attack.t1083
+---
+title: HTTP Scanner Detected
+id: WEB-003
+status: stable
+description: Known vulnerability scanner User-Agent detected.
+logsource:
+    product: webserver
+detection:
+    keywords:
+        - "sqlmap"
+        - "nikto"
+        - "nmap"
+        - "masscan"
+        - "nuclei"
+        - "dirbuster"
+        - "gobuster"
+        - "ZAP"
+    condition: keywords
+severity: LOW
+tags:
+    - attack.reconnaissance
+    - attack.t1595
+---
+title: Windows Privilege Escalation
+id: WIN-001
+status: stable
+description: Special privileges assigned to a new logon (Event ID 4672).
+logsource:
+    product: windows
+    service: security
+detection:
+    event_id: 4672
+    condition: event_id
+severity: CRITICAL
+tags:
+    - attack.privilege_escalation
+    - attack.t1068
+---
+title: New User Account Created
+id: WIN-002
+status: stable
+description: A new user account was created on the system (Event ID 4720).
+logsource:
+    product: windows
+    service: security
+detection:
+    event_id: 4720
+    condition: event_id
+severity: MEDIUM
+tags:
+    - attack.persistence
+    - attack.t1136.001
+---
+title: SAM Registry Access
+id: WIN-003
+status: stable
+description: Access to SAM registry hive detected — potential credential dumping.
+logsource:
+    product: windows
+    service: security
+detection:
+    keywords:
+        - "\\SAM"
+        - "SPECIAL_PRIVILEGES_ASSIGNED"
+    condition: keywords
+severity: CRITICAL
+tags:
+    - attack.credential_access
+    - attack.t1003.002
+---
+title: Network Port Scan Detected
+id: NET-001
+status: stable
+description: More than 20 different destination ports contacted within 5 seconds from a single source.
+logsource:
+    product: firewall
+detection:
+    keywords:
+        - "SYN"
+        - "REJECT"
+        - "DROP"
+    condition: keywords
+severity: HIGH
+tags:
+    - attack.reconnaissance
+    - attack.t1046
